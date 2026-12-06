@@ -24,6 +24,26 @@ render_sidebar_controls()
 st.title("MediSync AI — Medicine Supply Intelligence")
 st.caption("Predictive stockout detection, FEFO expiry prevention, and smart inter-facility redistribution (Simulated Data)")
 
+with st.expander("How MediSync AI Works — Quick Guide", expanded=False):
+    g1, g2, g3 = st.columns(3)
+    with g1:
+        st.markdown("**1. Predict Stockouts**")
+        st.write("Forecasts 30-day demand per facility and flags critical shortages before supplier lead times expire.")
+    with g2:
+        st.markdown("**2. Catch Expiring Surplus**")
+        st.write("Simulates FEFO (First-Expired-First-Out) batch usage to spot medicines that will expire unused.")
+    with g3:
+        st.markdown("**3. Redistribute & Approve**")
+        st.write("Matches expiring surplus to deficit clinics with safety checks, ready for one-click officer approval.")
+
+nav_cols = st.columns(6)
+nav_cols[0].page_link("pages/1_Stockout_Forecast.py", label="Stockout Forecast", icon="📉")
+nav_cols[1].page_link("pages/2_Expiry_Intelligence.py", label="Expiry (FEFO)", icon="⏳")
+nav_cols[2].page_link("pages/3_Redistribution.py", label="Redistribution", icon="🚚")
+nav_cols[3].page_link("pages/4_Procurement.py", label="Procurement", icon="🛒")
+nav_cols[4].page_link("pages/5_AI_Insights.py", label="AI Insights", icon="🧠")
+nav_cols[5].page_link("pages/6_Transfer_Approvals.py", label="Approvals", icon="✅")
+
 pipeline = get_pipeline()
 forecast_df = pipeline["forecast"]
 expiry_df = pipeline["expiry"]
