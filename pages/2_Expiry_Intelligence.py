@@ -45,8 +45,8 @@ with col_l:
             color="expiry_window",
             labels={"wastage_risk_value": "Wastage Risk ($)", "expiry_window": "Expiry Window"},
         )
-        fig_bar.update_layout(height=340, showlegend=False)
-        st.plotly_chart(fig_bar, use_container_width=True)
+        fig_bar.update_layout(title="Wastage Risk Value by Expiry Window", height=340, showlegend=False)
+        st.plotly_chart(fig_bar, width="stretch")
 
 with col_r:
     st.subheader("Batch Expiry Timeline (Top At-Risk Batches)")
@@ -62,8 +62,8 @@ with col_r:
             color_continuous_scale="OrRd",
             labels={"days_to_expiry": "Days Until Expiry", "label": "Batch"},
         )
-        fig_tl.update_layout(height=340, yaxis=dict(autorange="reversed"))
-        st.plotly_chart(fig_tl, use_container_width=True)
+        fig_tl.update_layout(title="Days Until Expiry for Top At-Risk Batches", height=340, yaxis=dict(autorange="reversed"))
+        st.plotly_chart(fig_tl, width="stretch")
 
 st.subheader("Batch-Level FEFO Expiry & Action Table")
 only_risk = st.checkbox("Show only batches with wastage risk (>0 unused units)", value=True)
@@ -85,6 +85,6 @@ st.dataframe(
             "recommended_action",
         ]
     ],
-    use_container_width=True,
+    width="stretch",
     hide_index=True,
 )

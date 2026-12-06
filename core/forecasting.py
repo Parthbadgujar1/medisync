@@ -30,21 +30,16 @@ def _fit_predict_series(
         ci_high = preds + 1.96 * std
         return preds, ci_low, ci_high, std
 
-    # Build supervised feature matrix from lags and day-of-week
-    dows = dates.dayofweek.to_numpy()
-    rows_x = []
-    rows_y = []
-    for i in range(7, n):
-        dow_oh = [1.0 if dows[i] == k else 0.0 for k in range(7)]
-        lag1 = float(history[i - 1])
-        lag7 = float(history[i - 7])
-        roll7 = float(np.mean(history[i - 7 : i]))
-        t_norm = i / float(n)
-        rows_x.append(dow_oh + [lag1, lag7, roll7, t_norm])
-        rows_y.append(float(history[i]))
+    # Build supervised feature matrix vectorized from lags and day-of-week
+    dows = dates.dayofweek.to_numpy()[7:]
+    dow_oh = np.eye(7, dtype=float)[dows]
+    lag1 = history[6:-1]
+    lag7 = history[:-7]
+    roll7 = np.lib.stride_tricks.sliding_window_view(history[:-1], 7).mean(axis=1)
+    t_norm = np.arange(7, n, dtype=float) / float(n)
 
-    x_mat = np.array(rows_x, dtype=float)
-    y_vec = np.array(rows_y, dtype=float)
+    x_mat = np.column_stack([dow_oh, lag1, lag7, roll7, t_norm])
+    y_vec = history[7:].astype(float)
 
     model = Ridge(alpha=5.0)
     model.fit(x_mat, y_vec)

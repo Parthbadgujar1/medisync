@@ -4,6 +4,7 @@ import streamlit as st
 
 import config
 from core.explain import explain_facility_medicine_risk
+from core.security import escape_html
 from core.ui_state import (
     approve_transfer,
     get_pipeline,
@@ -53,7 +54,7 @@ st.divider()
 st.subheader("Interactive Demo Walkthrough (Facility A / Medicine X Story)")
 col_btn, col_info = st.columns([1, 3])
 with col_btn:
-    if st.button("Run Demo Walkthrough", type="primary", use_container_width=True):
+    if st.button("Run Demo Walkthrough", type="primary", width="stretch", help="Step through the Facility A / Medicine X shortage and redistribution demo."):
         st.session_state["demo_active"] = True
 with col_info:
     st.caption("Guides through the seeded scenario: Facility A runs out of Medicine X (Amoxicillin 500mg) in ~4 days while Facility B holds expiring surplus.")
@@ -113,7 +114,7 @@ if st.session_state.get("demo_active", False):
             st.markdown("**4. Approve & Resolve**")
             if not ax_prop.empty:
                 p = ax_prop.iloc[0]
-                if st.button("Approve Demo Transfer Now", type="primary", use_container_width=True):
+                if st.button("Approve Demo Transfer Now", type="primary", width="stretch"):
                     approve_transfer(p, "Dr. A. Sharma (Demo)", "Approved via Demo Walkthrough")
                     st.success("Transfer approved! Inventory updated and risk recomputed.")
                     st.rerun()
@@ -134,7 +135,11 @@ else:
     for row in alerts.itertuples(index=False):
         color = config.RISK_COLORS.get(row.risk_level, "#64748B")
         alias_txt = f" ({row.demo_alias})" if row.demo_alias else ""
-        lt_tag = " | ⚠️ Lead time > cover" if row.lead_time_alert else ""
+        lt_tag = " | Lead time exceeds cover" if row.lead_time_alert else ""
+        safe_risk = escape_html(row.risk_level)
+        safe_fac = escape_html(row.facility_name)
+        safe_med = escape_html(f"{row.medicine_name}{alias_txt}")
+        safe_lt = escape_html(lt_tag)
         exp_info = explain_facility_medicine_risk(
             forecast_df.loc[
                 (forecast_df["facility_id"] == row.facility_id)
@@ -147,8 +152,8 @@ else:
             top_l, top_r = st.columns([4, 1])
             with top_l:
                 st.markdown(
-                    f"<span class='risk-badge' style='background:{color};'>{row.risk_level}</span> "
-                    f"**{row.facility_name}** — **{row.medicine_name}{alias_txt}**{lt_tag}",
+                    f"<span class='risk-badge' role='status' aria-label='Risk level {safe_risk}' style='background:{color};'>{safe_risk}</span> "
+                    f"<strong>{safe_fac}</strong> — <strong>{safe_med}</strong>{safe_lt}",
                     unsafe_allow_html=True,
                 )
                 st.caption(exp_info["summary"])

@@ -13,17 +13,19 @@ from core.expiry import analyze_expiry_fefo
 from core.forecasting import run_stockout_forecast
 from core.procurement import generate_procurement_plan
 from core.redistribution import generate_redistribution_proposals
+from core.security import sanitize_csv_cell, sanitize_text
 
 AUDIT_LOG_PATH: Path = config.DATA_DIR / "audit_log.csv"
 
 
 def inject_theme_css() -> None:
-    """Apply clean healthcare blue/teal styling across all pages."""
+    """Apply accessible, high-contrast healthcare blue/teal styling across all pages."""
     st.markdown(
         f"""
         <style>
         .stApp {{
             background-color: #F8FAFC;
+            color: #0F172A;
         }}
         h1, h2, h3 {{
             color: #0F172A;
@@ -31,19 +33,40 @@ def inject_theme_css() -> None:
         [data-testid="stSidebar"] {{
             background: linear-gradient(180deg, #0F766E 0%, #0E7490 100%);
         }}
-        [data-testid="stSidebar"] * {{
-            color: #F8FAFC !important;
+        [data-testid="stSidebar"] h1,
+        [data-testid="stSidebar"] h2,
+        [data-testid="stSidebar"] h3,
+        [data-testid="stSidebar"] label,
+        [data-testid="stSidebar"] p,
+        [data-testid="stSidebar"] .stCaption {{
+            color: #FFFFFF !important;
+        }}
+        [data-testid="stSidebar"] [data-baseweb="select"] * {{
+            color: #0F172A !important;
+        }}
+        [data-testid="stSidebar"] button {{
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+            border: 2px solid #0F172A !important;
+            font-weight: 600 !important;
+        }}
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        [tabindex]:focus-visible {{
+            outline: 3px solid #0284C7 !important;
+            outline-offset: 2px !important;
         }}
         [data-testid="stMetric"] {{
             background-color: #FFFFFF;
-            border: 1px solid #E2E8F0;
+            border: 1px solid #CBD5E1;
             border-left: 4px solid {config.PRIMARY_COLOR};
             border-radius: 8px;
             padding: 12px 16px;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
         }}
         [data-testid="stMetricLabel"] {{
-            color: #475569 !important;
+            color: #334155 !important;
             font-weight: 600;
         }}
         .risk-badge {{
@@ -80,7 +103,7 @@ def render_sidebar_controls() -> None:
             st.cache_data.clear()
             st.rerun()
 
-        if st.button("Reset / Regenerate Data", use_container_width=True):
+        if st.button("Reset / Regenerate Data", width="stretch"):
             generate_all_data(seed=config.RANDOM_SEED, scenario=scenario)
             if AUDIT_LOG_PATH.exists():
                 AUDIT_LOG_PATH.unlink()
@@ -196,6 +219,9 @@ def approve_transfer(proposal: pd.Series, authorized_by: str, note: str) -> None
             batches_df = pd.concat([batches_df, pd.DataFrame([new_batch])], ignore_index=True)
             batches_df.to_csv(batches_path, index=False)
 
+    safe_officer = sanitize_csv_cell(sanitize_text(authorized_by, max_length=80, default="Authorised Officer"))
+    safe_note = sanitize_csv_cell(sanitize_text(note, max_length=200, default="Approved via MediSync AI"))
+
     _append_audit_entry(
         {
             "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
@@ -206,8 +232,8 @@ def approve_transfer(proposal: pd.Series, authorized_by: str, note: str) -> None
             "medicine_id": med_id,
             "batch_id": batch_id,
             "quantity": qty,
-            "authorized_by": authorized_by.strip() or "Authorised Officer",
-            "note": note.strip() or "Approved via MediSync AI",
+            "authorized_by": safe_officer,
+            "note": safe_note,
         }
     )
     st.session_state["pipeline_bust"] = st.session_state.get("pipeline_bust", 0) + 1
@@ -220,6 +246,9 @@ def reject_transfer(proposal: pd.Series, authorized_by: str, note: str) -> None:
     rejected.add(str(proposal["proposal_id"]))
     st.session_state["rejected_ids"] = rejected
 
+    safe_officer = sanitize_csv_cell(sanitize_text(authorized_by, max_length=80, default="Authorised Officer"))
+    safe_note = sanitize_csv_cell(sanitize_text(note, max_length=200, default="Rejected by reviewer"))
+
     _append_audit_entry(
         {
             "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
@@ -230,7 +259,7 @@ def reject_transfer(proposal: pd.Series, authorized_by: str, note: str) -> None:
             "medicine_id": str(proposal["medicine_id"]),
             "batch_id": str(proposal["batch_id"]),
             "quantity": int(proposal["quantity"]),
-            "authorized_by": authorized_by.strip() or "Authorised Officer",
-            "note": note.strip() or "Rejected by reviewer",
+            "authorized_by": safe_officer,
+            "note": safe_note,
         }
     )

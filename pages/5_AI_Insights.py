@@ -10,6 +10,7 @@ from core.explain import (
     compare_scenarios,
     explain_facility_medicine_risk,
 )
+from core.security import sanitize_text
 from core.ui_state import get_pipeline, inject_theme_css, render_sidebar_controls
 
 st.set_page_config(page_title="AI Insights | MediSync AI", page_icon="🧠", layout="wide")
@@ -27,7 +28,7 @@ proposals_df = pipeline["proposals"]
 # Scenario Comparison
 st.subheader("Scenario Comparison: Do Nothing vs. Follow MediSync AI")
 comp_df = compare_scenarios(forecast_df, expiry_df, proposals_df)
-st.dataframe(comp_df, use_container_width=True, hide_index=True)
+st.dataframe(comp_df, width="stretch", hide_index=True)
 
 st.divider()
 
@@ -56,8 +57,8 @@ with col_exp:
             labels={"impact_pct": "Contribution (%)", "factor": "Driver"},
             color_discrete_sequence=["#0F766E"],
         )
-        fig_f.update_layout(height=240, yaxis=dict(autorange="reversed"), margin=dict(l=10, r=10, t=10, b=10))
-        st.plotly_chart(fig_f, use_container_width=True)
+        fig_f.update_layout(title="Top Risk Contributing Factors", height=240, yaxis=dict(autorange="reversed"), margin=dict(l=10, r=10, t=35, b=10))
+        st.plotly_chart(fig_f, width="stretch")
 
 with col_chat:
     st.subheader("Ask MediSync")
@@ -76,15 +77,16 @@ with col_chat:
 
     q_cols = st.columns(3)
     quick_q = None
-    if q_cols[0].button("Run out of X?", use_container_width=True):
+    if q_cols[0].button("Run out of X?", width="stretch"):
         quick_q = "Which facilities will run out of X?"
-    if q_cols[1].button("Action for Y?", use_container_width=True):
+    if q_cols[1].button("Action for Y?", width="stretch"):
         quick_q = "What should we do about Y?"
-    if q_cols[2].button("Expiring stock?", use_container_width=True):
+    if q_cols[2].button("Expiring stock?", width="stretch"):
         quick_q = "Show expiring batches"
 
-    user_input = st.chat_input("Ask MediSync about supply risks...")
-    prompt = quick_q or user_input
+    user_input = st.chat_input("Ask MediSync about supply risks...", max_chars=250)
+    raw_prompt = quick_q or user_input
+    prompt = sanitize_text(raw_prompt, max_length=250) if raw_prompt else ""
     if prompt:
         st.session_state["chat_history"].append({"role": "user", "content": prompt})
         reply = answer_supply_question(prompt, forecast_df, expiry_df, proposals_df, use_llm=use_llm)

@@ -59,8 +59,8 @@ else:
             color_discrete_map={"Immediate": "#DC2626", "Urgent": "#EA580C", "Planned": "#0284C7"},
             labels={"estimated_cost": "Estimated Cost ($)", "urgency": "Urgency"},
         )
-        fig.update_layout(height=320, showlegend=False)
-        st.plotly_chart(fig, use_container_width=True)
+        fig.update_layout(title="Estimated Purchase Cost by Urgency", height=320, showlegend=False)
+        st.plotly_chart(fig, width="stretch")
 
     with col_tbl:
         st.subheader("Recommended Purchase Orders")
@@ -79,6 +79,6 @@ else:
                     "urgency",
                 ]
             ],
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )

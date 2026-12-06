@@ -32,8 +32,8 @@ fig_heat = px.imshow(
     color_continuous_scale=["#DC2626", "#F59E0B", "#16A34A"],
     labels={"color": "Days Cover (capped 45d)", "x": "Medicine", "y": "Facility"},
 )
-fig_heat.update_layout(height=340, margin=dict(l=20, r=20, t=20, b=20))
-st.plotly_chart(fig_heat, use_container_width=True)
+fig_heat.update_layout(title="Days Until Stockout by Facility and Medicine", height=340, margin=dict(l=20, r=20, t=40, b=20))
+st.plotly_chart(fig_heat, width="stretch")
 
 st.divider()
 
@@ -112,13 +112,14 @@ fig_line.add_trace(
     )
 )
 fig_line.update_layout(
+    title=f"30-Day Demand Forecast & Stock Depletion ({sel_fac} / {sel_med})",
     height=380,
     yaxis=dict(title="Daily Demand (units)"),
     yaxis2=dict(title="Projected Stock (units)", overlaying="y", side="right"),
     legend=dict(orientation="h", yanchor="bottom", y=1.02),
-    margin=dict(l=20, r=20, t=30, b=20),
+    margin=dict(l=20, r=20, t=50, b=20),
 )
-st.plotly_chart(fig_line, use_container_width=True)
+st.plotly_chart(fig_line, width="stretch")
 
 st.subheader("Sortable Risk Table")
 risk_filter = st.multiselect(
@@ -144,6 +145,6 @@ st.dataframe(
             "risk_score",
         ]
     ],
-    use_container_width=True,
+    width="stretch",
     hide_index=True,
 )
