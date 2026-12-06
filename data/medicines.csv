@@ -1,0 +1,16 @@
+medicine_id,name,demo_alias,unit_cost,shelf_life_days,lead_time_days,criticality
+MED-01,Amoxicillin 500mg,Medicine X,0.45,365,7,critical
+MED-02,Insulin Glargine,Medicine Y,12.5,180,10,critical
+MED-03,ORS Sachets,Medicine Z,0.25,540,5,high
+MED-04,Paracetamol 500mg,,0.08,730,4,normal
+MED-05,Metformin 500mg,,0.15,730,6,high
+MED-06,Amlodipine 5mg,,0.12,730,6,high
+MED-07,Salbutamol Inhaler,,4.2,365,8,critical
+MED-08,Azithromycin 250mg,,0.65,540,7,high
+MED-09,Ceftriaxone 1g,,2.8,365,9,critical
+MED-10,Paracetamol Syrup,,1.1,365,5,normal
+MED-11,Omeprazole 20mg,,0.18,730,5,normal
+MED-12,Atorvastatin 10mg,,0.22,730,6,normal
+MED-13,Ciprofloxacin 500mg,,0.35,540,7,high
+MED-14,Ibuprofen 400mg,,0.1,730,4,normal
+MED-15,Zinc Sulfate 20mg,,0.14,540,5,normal

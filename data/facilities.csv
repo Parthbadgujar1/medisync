@@ -1,0 +1,7 @@
+facility_id,name,facility_type,latitude,longitude,storage_capacity
+FAC-A,Facility A - Metro District Hospital,District Hospital,19.076,72.8777,5000
+FAC-B,Facility B - North Community Health Centre,Community Health Centre,19.2183,72.9781,3000
+FAC-C,Facility C - East Primary Clinic,Clinic,19.1136,72.8697,2000
+FAC-D,Facility D - West District Hospital,District Hospital,19.0596,72.8295,4500
+FAC-E,Facility E - South Community Health Centre,Community Health Centre,18.922,72.8347,2800
+FAC-F,Facility F - Suburban Primary Clinic,Clinic,19.2813,73.0483,1800
